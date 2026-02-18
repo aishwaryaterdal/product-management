@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Register - Product Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <h1>Product Shop</h1>
+            <nav>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/cart.html">Cart</a></li>
+                    <div id="nav-auth" style="display:inline;"></div>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card" style="max-width: 400px; margin: auto;">
+            <div id="login-form">
+                <h2>Login</h2>
+                <div id="login-alert" class="alert"></div>
+                <input type="email" id="email" placeholder="Email">
+                <input type="password" id="password" placeholder="Password">
+                <button class="btn" onclick="handleLogin()">Login</button>
+                <p>Don't have an account? <a href="#" onclick="toggleForms()">Register</a></p>
+            </div>
+
+            <div id="register-form" style="display: none;">
+                <h2>Register</h2>
+                <div id="register-alert" class="alert"></div>
+                <input type="text" id="reg-name" placeholder="Name">
+                <input type="email" id="reg-email" placeholder="Email">
+                <input type="password" id="reg-password" placeholder="Password">
+                <button class="btn" onclick="handleRegister()">Register</button>
+                <p>Already have an account? <a href="#" onclick="toggleForms()">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', updateNav);
+
+        function toggleForms() {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+            }
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const alertBox = document.getElementById('login-alert');
+
+            try {
+                await login(email, password);
+            } catch (error) {
+                alertBox.textContent = 'Invalid credentials';
+                alertBox.style.display = 'block';
+            }
+        }
+
+        async function handleRegister() {
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const alertBox = document.getElementById('register-alert');
+
+            try {
+                await register(name, email, password);
+            } catch (error) {
+                alertBox.textContent = 'Registration failed';
+                alertBox.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+
+</html>

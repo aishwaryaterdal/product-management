@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Product Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <h1>Product Shop</h1>
+            <nav>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/cart.html">Cart</a></li>
+                    <div id="nav-auth" style="display:inline;"></div>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>Your Cart</h2>
+        <div id="cart-items" class="card">
+            <p>Your cart is empty.</p>
+        </div>
+        <div id="checkout-section" style="text-align: right; display: none;">
+            <h3>Total: $<span id="total-price">0.00</span></h3>
+            <button class="btn" onclick="checkout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateNav();
+            loadCart();
+        });
+
+        function loadCart() {
+            const cartItems = localStorage.getItem('cartItems') ? JSON.parse(localStorage.getItem('cartItems')) : [];
+            const container = document.getElementById('cart-items');
+            const checkoutSection = document.getElementById('checkout-section');
+            const totalPriceEl = document.getElementById('total-price');
+
+            if (cartItems.length === 0) {
+                container.innerHTML = '<p>Your cart is empty.</p>';
+                checkoutSection.style.display = 'none';
+                return;
+            }
+
+            checkoutSection.style.display = 'block';
+            let total = 0;
+            container.innerHTML = cartItems.map((item, index) => {
+                total += item.price * item.qty;
+                return `
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 10px 0;">
+                        <div style="display: flex; align-items: center;">
+                            <img src="${item.image}" alt="${item.name}" style="width: 50px; height: 50px; object-fit: cover; margin-right: 15px;">
+                            <div>
+                                <h4>${item.name}</h4>
+                                <p>$${item.price} x ${item.qty}</p>
+                            </div>
+                        </div>
+                        <button class="btn" style="background: #f44336;" onclick="removeFromCart(${index})">Remove</button>
+                    </div>
+                `;
+            }).join('');
+
+            totalPriceEl.textContent = total.toFixed(2);
+        }
+
+        function removeFromCart(index) {
+            let cartItems = JSON.parse(localStorage.getItem('cartItems'));
+            cartItems.splice(index, 1);
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            loadCart();
+        }
+
+        async function checkout() {
+            if (!getToken()) {
+                alert('Please login to checkout');
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const cartItems = JSON.parse(localStorage.getItem('cartItems'));
+            const orderItems = cartItems.map(item => ({
+                product: item.product,
+                name: item.name,
+                image: item.image,
+                price: item.price,
+                qty: item.qty
+            }));
+
+            // Assuming there's an API endpoint for creating orders
+            // The route is POST /api/orders
+            // It expects: orderItems, shippingAddress, paymentMethod, itemsPrice, taxPrice, shippingPrice, totalPrice
+            // For simplicity, we'll send a dummy payload or just the items if the backend supports it.
+            // Let's modify the payload to match typical requirements or minimal requirements.
+
+            const orderData = {
+                orderItems,
+                paymentMethod: 'PayPal',
+                itemsPrice: cartItems.reduce((acc, item) => acc + item.price * item.qty, 0),
+                taxPrice: 0,
+                shippingPrice: 0,
+                totalPrice: cartItems.reduce((acc, item) => acc + item.price * item.qty, 0),
+                shippingAddress: {
+                    address: '123 Main St',
+                    city: 'New York',
+                    postalCode: '10001',
+                    country: 'USA'
+                }
+            };
+
+            try {
+                const res = await authFetch(`${API_URL}/orders`, {
+                    method: 'POST',
+                    body: JSON.stringify(orderData)
+                });
+
+                if (res && res.ok) {
+                    alert('Order placed successfully!');
+                    localStorage.removeItem('cartItems');
+                    window.location.href = '/';
+                } else {
+                    const data = await res.json();
+                    alert('Order failed: ' + (data.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Error processing order');
+            }
+        }
+    </script>
+</body>
+
+</html>

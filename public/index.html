@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Product Shop</h1>
+            <nav>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/cart.html">Cart</a></li>
+                    <div id="nav-auth" style="display:inline;"></div>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>Latest Products</h2>
+        <div id="product-list" class="product-grid">
+            <!-- Products will be loaded here -->
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateNav();
+            const productList = document.getElementById('product-list');
+            
+            try {
+                const res = await fetch(`${API_URL}/products`);
+                const products = await res.json();
+                
+                productList.innerHTML = products.map(product => `
+                    <div class="product-card">
+                        <img src="${product.image}" alt="${product.name}">
+                        <h3>${product.name}</h3>
+                        <p>$${product.price}</p>
+                        <button class="btn" onclick='addToCart(${JSON.stringify(product)})'>Add to Cart</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                productList.innerHTML = '<p>Error loading products</p>';
+            }
+        });
+    </script>
+</body>
+</html>

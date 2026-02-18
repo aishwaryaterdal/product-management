@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Successful - Product Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <h1>Product Shop</h1>
+            <nav>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/cart.html">Cart</a></li>
+                    <div id="nav-auth" style="display:inline;"></div>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card" style="max-width: 400px; margin: auto; text-align: center; margin-top: 50px;">
+            <h2 style="color: green;">Login Successful!</h2>
+            <p>Welcome back! You have successfully logged in.</p>
+            <p>Redirecting to home in <span id="countdown">3</span> seconds...</p>
+            <br>
+            <a href="/" class="btn">Go to Home Now</a>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateNav();
+
+            // Auto-redirect to home
+            let seconds = 3;
+            const countdownElement = document.getElementById('countdown');
+
+            const interval = setInterval(() => {
+                seconds--;
+                if (countdownElement) countdownElement.textContent = seconds;
+
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    window.location.href = '/';
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>
